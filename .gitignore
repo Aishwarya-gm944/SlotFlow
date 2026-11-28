@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment variables
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Explicit backend protection
+backend/.env
+
+# Build files
+dist/
+**/dist/
+
+# System files
+.DS_Store
