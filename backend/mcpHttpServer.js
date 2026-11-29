@@ -6,14 +6,18 @@ import cors from "cors";
 import dotenv from "dotenv";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
+import { isInitializeRequest } from "@modelcontextprotocol/sdk/types.js";
+dotenv.config();
 
 const API_BASE_URL =
   process.env.SLOTFLOW_API_URL || "http://localhost:5000";
 
-const server = new McpServer({
-  name: "slotflow",
-  version: "1.0.0"
-});
+function createMcpServer() {
+  const server = new McpServer({
+    name: "slotflow",
+    version: "1.0.0"
+  });
+ 
 
 // Helper: communicate with the existing SlotFlow backend
 async function apiCall(path, options = {}) {
@@ -196,16 +200,22 @@ server.tool(
   }
 );
 
+// Return the configured MCP server
+return server;
+}
+
 // Start MCP server using standard input/output transport
 
-// Start remote MCP server using Streamable HTTP
 
-dotenv.config();
+// Start remote MCP server using Streamable HTTP
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
+
+// Store active MCP sessions
+const sessions = new Map();
 
 app.get("/", (req, res) => {
   res.json({
@@ -214,22 +224,136 @@ app.get("/", (req, res) => {
   });
 });
 
-const transport = new StreamableHTTPServerTransport({
-  sessionIdGenerator: () => randomUUID()
-});
-
-await server.connect(transport);
-
+// Handle MCP POST requests
 app.post("/mcp", async (req, res) => {
-  await transport.handleRequest(req, res, req.body);
+  try {
+    const sessionId = req.headers["mcp-session-id"];
+
+    let transport;
+
+    // Reuse an existing session
+    if (sessionId) {
+      transport = sessions.get(sessionId);
+
+      if (!transport) {
+        return res.status(404).json({
+          jsonrpc: "2.0",
+          error: {
+            code: -32001,
+            message: "Session not found"
+          },
+          id: null
+        });
+      }
+    }
+
+    // Create a new session for initialization
+    else if (isInitializeRequest(req.body)) {
+      let newTransport;
+
+      newTransport = new StreamableHTTPServerTransport({
+        sessionIdGenerator: () => randomUUID(),
+
+        onsessioninitialized: (newSessionId) => {
+          sessions.set(newSessionId, newTransport);
+          console.log("New MCP session:", newSessionId);
+        }
+      });
+
+      // Remove closed sessions
+      newTransport.onclose = () => {
+        if (newTransport.sessionId) {
+          sessions.delete(newTransport.sessionId);
+          console.log("MCP session closed:", newTransport.sessionId);
+        }
+      };
+
+      // Create a fresh MCP server with all six tools
+      const server = createMcpServer();
+
+      await server.connect(newTransport);
+
+      transport = newTransport;
+    }
+
+    // Reject invalid requests
+    else {
+      return res.status(400).json({
+        jsonrpc: "2.0",
+        error: {
+          code: -32600,
+          message: "Invalid request: initialize first"
+        },
+        id: null
+      });
+    }
+
+    await transport.handleRequest(req, res, req.body);
+
+  } catch (error) {
+    console.error("MCP POST error:", error);
+
+    if (!res.headersSent) {
+      res.status(500).json({
+        success: false,
+        message: "Internal MCP server error"
+      });
+    }
+  }
 });
 
+// Handle MCP GET requests
 app.get("/mcp", async (req, res) => {
-  await transport.handleRequest(req, res);
+  try {
+    const sessionId = req.headers["mcp-session-id"];
+    const transport = sessionId ? sessions.get(sessionId) : undefined;
+
+    if (!transport) {
+      return res.status(404).json({
+        success: false,
+        message: "Session not found"
+      });
+    }
+
+    await transport.handleRequest(req, res);
+
+  } catch (error) {
+    console.error("MCP GET error:", error);
+
+    if (!res.headersSent) {
+      res.status(500).json({
+        success: false,
+        message: "Internal MCP server error"
+      });
+    }
+  }
 });
 
+// Handle MCP DELETE requests
 app.delete("/mcp", async (req, res) => {
-  await transport.handleRequest(req, res);
+  try {
+    const sessionId = req.headers["mcp-session-id"];
+    const transport = sessionId ? sessions.get(sessionId) : undefined;
+
+    if (!transport) {
+      return res.status(404).json({
+        success: false,
+        message: "Session not found"
+      });
+    }
+
+    await transport.handleRequest(req, res);
+
+  } catch (error) {
+    console.error("MCP DELETE error:", error);
+
+    if (!res.headersSent) {
+      res.status(500).json({
+        success: false,
+        message: "Internal MCP server error"
+      });
+    }
+  }
 });
 
 const PORT = process.env.PORT || process.env.MCP_PORT || 5001;
