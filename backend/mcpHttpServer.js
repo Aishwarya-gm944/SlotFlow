@@ -232,7 +232,7 @@ app.delete("/mcp", async (req, res) => {
   await transport.handleRequest(req, res);
 });
 
-const PORT = process.env.MCP_PORT || 5001;
+const PORT = process.env.PORT || process.env.MCP_PORT || 5001;
 
 app.listen(PORT, () => {
   console.log(`SlotFlow Remote MCP Server running on port ${PORT}`);
