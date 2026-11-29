@@ -1,3 +1,4 @@
+
 import express from "express";
 import BusinessSettings from "../models/BusinessSettings.js";
 
@@ -30,6 +31,8 @@ router.put("/", async (req, res) => {
   try {
     const {
       businessName,
+      businessType,
+      brandColor,
       openingTime,
       closingTime,
       workingDays,
@@ -43,6 +46,8 @@ router.put("/", async (req, res) => {
     }
 
     if (businessName !== undefined) settings.businessName = businessName;
+    if (businessType !== undefined) settings.businessType = businessType;
+    if (brandColor !== undefined) settings.brandColor = brandColor;
     if (openingTime !== undefined) settings.openingTime = openingTime;
     if (closingTime !== undefined) settings.closingTime = closingTime;
     if (workingDays !== undefined) settings.workingDays = workingDays;
@@ -64,3 +69,4 @@ router.put("/", async (req, res) => {
 });
 
 export default router;
+
