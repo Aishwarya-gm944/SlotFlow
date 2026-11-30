@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import {
   LayoutDashboard, CalendarDays, Users, Scissors, Settings,
   Clock, IndianRupee, RefreshCw, Menu, X, Plus, Pencil,
-  Ban, Trash2
+  Ban, Trash2, Sparkles, Flower2, Hand, Star
 } from "lucide-react";
 import api from "./api";
 import "./App.css";
@@ -25,7 +25,83 @@ function toLocalInput(date) {
   const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
   return local.toISOString().slice(0, 16);
 }
+function getBusinessDateTime(date) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
+  }).format(date).replace(", ", "T");
+}
+function getAvailableTimeSlots(date, duration, appointments, settings, editingId) {
+  if (!date || !settings) return [];
 
+  const workingDays = settings.workingDays || [1, 2, 3, 4, 5, 6];
+
+  // Check whether the selected date is a working day.
+  const selectedDate = new Date(`${date}T12:00:00+05:30`);
+
+  if (!workingDays.includes(selectedDate.getUTCDay())) {
+    return [];
+  }
+
+  const [openHour, openMinute] = (settings.openingTime || "09:00")
+    .split(":").map(Number);
+
+  const [closeHour, closeMinute] = (settings.closingTime || "20:00")
+    .split(":").map(Number);
+
+  const openingMinutes = openHour * 60 + openMinute;
+  const closingMinutes = closeHour * 60 + closeMinute;
+
+  const slots = [];
+
+  // Start at the next valid 30-minute interval.
+  const firstSlot = Math.ceil(openingMinutes / 30) * 30;
+
+  for (
+    let minutes = firstSlot;
+    minutes + duration <= closingMinutes;
+    minutes += 30
+  ) {
+    const hour = Math.floor(minutes / 60);
+    const minute = minutes % 60;
+
+    const time =
+      `${String(hour).padStart(2, "0")}:` +
+      `${String(minute).padStart(2, "0")}`;
+
+    const start = new Date(`${date}T${time}:00+05:30`);
+    const end = new Date(start.getTime() + duration * 60 * 1000);
+
+    // Do not offer past times.
+    if (start <= new Date()) continue;
+
+    // Check whether this time overlaps another appointment.
+    const isBooked = appointments.some(appointment => {
+      if (
+        appointment.status === "cancelled" ||
+        appointment._id === editingId
+      ) {
+        return false;
+      }
+
+      const existingStart = new Date(appointment.startTime);
+      const existingEnd = new Date(appointment.endTime);
+
+      return start < existingEnd && end > existingStart;
+    });
+
+    if (!isBooked) {
+      slots.push(time);
+    }
+  }
+
+  return slots;
+}
 function App() {
   const [activePage, setActivePage] = useState("Overview");
   const [appointments, setAppointments] = useState([]);
@@ -89,7 +165,13 @@ function App() {
         notes: record.notes || ""
       };
     } else if (type === "appointment") {
-      data.startTime = toLocalInput(new Date(Date.now() + 60 * 60 * 1000));
+      const nextSlot = new Date(Date.now() + 60 * 60 * 1000);
+nextSlot.setMinutes(nextSlot.getMinutes() < 30 ? 30 : 0);
+if (nextSlot.getMinutes() === 0) {
+  nextSlot.setHours(nextSlot.getHours() + 1);
+}
+nextSlot.setSeconds(0, 0);
+data.startTime = toLocalInput(nextSlot);
     }
 
     if (type === "customer" && record) {
@@ -316,7 +398,24 @@ function App() {
           <div className="service-grid">
             {services.slice(0, 4).map(s => (
               <div className="service-card" key={s._id}>
-                <Scissors size={20} /><h4>{s.name}</h4>
+                {(() => {
+  const name = (s.name || "").toLowerCase();
+
+  if (name.includes("facial") || name.includes("skin")) {
+    return <Sparkles size={20} />;
+  } else if (name.includes("spa")) {
+    return <Flower2 size={20} />;
+  } else if (name.includes("massage")) {
+    return <Hand size={20} />;
+  } else if (name.includes("nail") || name.includes("manicure")) {
+    return <Hand size={20} />;
+  } else if (name.includes("hair") || name.includes("cut")) {
+    return <Scissors size={20} />;
+  }
+
+  return <Star size={20} />;
+})()}
+<h4>{s.name}</h4>
                 <p>{s.durationMinutes} minutes</p><strong>₹{s.price}</strong>
               </div>
             ))}
@@ -374,7 +473,32 @@ function App() {
         <div className="service-grid">
           {services.map(s => (
             <div className="service-card" key={s._id}>
-              <Scissors size={22} /><h4>{s.name}</h4>
+              {(() => {
+  const name = (s.name || "").trim().toLowerCase();
+
+  if (name.includes("facial") || name.includes("skin")) {
+    return <Sparkles size={22} />;
+  }
+
+  if (name.includes("spa")) {
+    return <Flower2 size={22} />;
+  }
+
+  if (name.includes("massage")) {
+    return <Hand size={22} />;
+  }
+
+  if (name.includes("nail") || name.includes("manicure")) {
+    return <Hand size={22} />;
+  }
+
+  if (name.includes("hair") || name.includes("cut")) {
+    return <Scissors size={22} />;
+  }
+
+  return <Star size={22} />;
+})()}
+<h4>{s.name}</h4>
               <p>{s.description || "Professional service"}</p>
               <p>{s.durationMinutes} minutes</p><strong>₹{s.price}</strong>
               <div className="service-actions">
@@ -410,6 +534,29 @@ function App() {
   }
 
   function renderFormFields() {
+    const selectedDate = formData.startTime?.split("T")[0] || "";
+const selectedTime = formData.startTime?.split("T")[1] || "";
+
+const editingAppointment = appointments.find(
+  appointment => appointment._id === editingId
+);
+
+const appointmentServiceId =
+  editingAppointment?.service?._id || editingAppointment?.service;
+
+const selectedService =
+  services.find(service => service._id === formData.serviceId) ||
+  services.find(service => service._id === appointmentServiceId);
+
+const serviceDuration = selectedService?.durationMinutes || 30;
+
+const availableSlots = getAvailableTimeSlots(
+  selectedDate,
+  serviceDuration,
+  appointments,
+  settings,
+  editingId
+);
     if (formType === "appointment") {
       return (
         <>
@@ -445,7 +592,50 @@ function App() {
 </div>
 
           </>}
-          <label>Date and time<input type="datetime-local" name="startTime" value={formData.startTime} onChange={updateField} required /></label>
+          
+<label>
+  Appointment date
+  <input
+    type="date"
+    value={selectedDate}
+    min={getBusinessDateTime(new Date()).split("T")[0]}
+    onChange={(e) =>
+      setFormData(prev => ({
+        ...prev,
+        startTime: `${e.target.value}T`
+      }))
+    }
+    required
+  />
+</label>
+
+<label>
+  Available time
+  <select
+    value={selectedTime}
+    onChange={(e) =>
+      setFormData(prev => ({
+        ...prev,
+        startTime: `${selectedDate}T${e.target.value}`
+      }))
+    }
+    required
+    disabled={!selectedDate || (!editingId && !formData.serviceId)}
+  >
+    <option value="">Select a time</option>
+    {availableSlots.map(time => (
+      <option key={time} value={time}>
+        {time}
+      </option>
+    ))}
+  </select>
+  {selectedDate && availableSlots.length === 0 && (
+    <span className="form-hint">
+      No available times for this date. Try another date.
+    </span>
+  )}
+</label>
+
           <label>Notes<textarea name="notes" value={formData.notes} onChange={updateField} /></label>
           {editingId && <p className="form-hint">You can change the booking time and notes. Customer and service remain unchanged.</p>}
           {!editingId && (customers.length === 0 || services.length === 0) && <p className="form-hint">Add at least one customer and one service before creating an appointment.</p>}
@@ -558,8 +748,22 @@ function App() {
   );
 }
 
-function StatCard({ title, value, icon, color }) {
-  return <div className="stat-card"><div className={`stat-icon ${color}`}>{icon}</div><div><p>{title}</p><h2>{value}</h2></div></div>;
-}
 
+function StatCard({ title, value, icon, color }) {
+  return (
+    <div className={`stat-card stat-card-${color}`}>
+      <div className="stat-card-top">
+        <span>{title}</span>
+        <div className="stat-icon">{icon}</div>
+      </div>
+
+      <div className="stat-card-bottom">
+        <h2>{value}</h2>
+        <span className="stat-card-caption">Live business overview</span>
+      </div>
+
+      <div className="stat-card-decoration" />
+    </div>
+  );
+}
 export default App;

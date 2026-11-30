@@ -751,3 +751,288 @@ td {
   color: #5148b5;
   font-weight: 700;
 }
+
+/* =====================================
+   SLOTFLOW - VIBRANT PREMIUM THEME
+===================================== */
+
+:root {
+  --sf-primary: #6654df;
+  --sf-primary-dark: #4935bd;
+  --sf-violet: #8b5cf6;
+  --sf-teal: #0d9f83;
+  --sf-text: #202747;
+  --sf-muted: #737d98;
+  --sf-border: #e7e9f5;
+}
+
+body {
+  background: #f2f3ff;
+  color: var(--sf-text);
+}
+
+/* Sidebar */
+.sidebar {
+  background: linear-gradient(165deg, #21184d 0%, #30216b 55%, #43318b 100%);
+}
+
+.brand-icon,
+.profile-avatar {
+  background: linear-gradient(135deg, #9b7bff, #6654df);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, .2);
+}
+
+.nav-item {
+  border-radius: 11px;
+  transition: all .2s ease;
+}
+
+.nav-item:hover {
+  background: rgba(255, 255, 255, .12);
+  transform: translateX(3px);
+}
+
+.nav-item.active {
+  background: linear-gradient(100deg, #8069f5, #654ed5);
+  color: white;
+  box-shadow: 0 5px 15px rgba(10, 5, 50, .2);
+}
+
+/* Main dashboard */
+.main-content {
+  background: linear-gradient(145deg, #f5f5ff, #f0f4ff);
+}
+
+.topbar h1 {
+  color: #28204f;
+  letter-spacing: -.5px;
+}
+
+.welcome-section h2 {
+  color: #30235f;
+}
+
+/* Dashboard statistics */
+.stat-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #e7e5fb;
+  border-radius: 17px;
+  box-shadow: 0 5px 18px rgba(49, 39, 112, .045);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 25px rgba(49, 39, 112, .1);
+}
+
+.stat-card:nth-child(1) {
+  background: linear-gradient(135deg, #fff, #f0edff);
+  border-bottom: 3px solid #8069ed;
+}
+
+.stat-card:nth-child(2) {
+  background: linear-gradient(135deg, #fff, #eaf4ff);
+  border-bottom: 3px solid #4199e9;
+}
+
+.stat-card:nth-child(3) {
+  background: linear-gradient(135deg, #fff, #e9fbf4);
+  border-bottom: 3px solid #21aa7c;
+}
+
+.stat-card:nth-child(4) {
+  background: linear-gradient(135deg, #fff, #fff1e5);
+  border-bottom: 3px solid #ef9a48;
+}
+
+.stat-card h2 {
+  color: #29234e;
+  font-weight: 750;
+}
+
+.stat-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 15px;
+}
+
+/* Content panels */
+.content-card {
+  border: 1px solid #e8e8f5;
+  border-radius: 17px;
+  box-shadow: 0 5px 20px rgba(49, 39, 112, .045);
+}
+
+.card-heading h3 {
+  color: #30235f;
+}
+
+/* Tables */
+th {
+  color: #6e659e;
+  background: #f8f7ff;
+}
+
+td {
+  color: #343b57;
+}
+
+tbody tr:hover {
+  background: #f8f7ff;
+}
+
+.table-wrapper {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+table {
+  min-width: 620px;
+}
+
+/* Service cards */
+.service-card {
+  border: 1px solid #e7e2fb;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #fff, #f8f6ff);
+  box-shadow: 0 5px 16px rgba(49, 39, 112, .04);
+  transition: all .2s ease;
+}
+
+.service-card:hover {
+  transform: translateY(-4px);
+  border-color: #b6a8f8;
+  box-shadow: 0 12px 25px rgba(102, 84, 223, .12);
+}
+
+.service-card > svg {
+  color: #7358e8;
+}
+
+.service-card strong {
+  color: #5a45c4;
+}
+
+/* Appointment service selection */
+.service-choice {
+  border-color: #e5defd;
+  background: linear-gradient(145deg, #fff, #faf8ff);
+}
+
+.service-choice:hover {
+  border-color: #8069ed;
+  background: #f4f0ff;
+}
+
+.service-choice.selected {
+  border: 2px solid #7358e8;
+  background: linear-gradient(145deg, #f3efff, #eae5ff);
+  box-shadow: 0 5px 18px rgba(102, 84, 223, .14);
+}
+
+/* Buttons */
+.primary-button {
+  background: linear-gradient(110deg, #7961ec, #5944cf);
+  box-shadow: 0 4px 12px rgba(102, 84, 223, .2);
+  transition: all .2s ease;
+}
+
+.primary-button:hover {
+  background: linear-gradient(110deg, #624bd7, #4935bd);
+  transform: translateY(-1px);
+  box-shadow: 0 7px 17px rgba(102, 84, 223, .3);
+}
+
+.refresh-button {
+  border-color: #dcd7fa;
+  color: #5e4acb;
+  background: #fff;
+}
+
+.refresh-button:hover,
+.secondary-button:hover {
+  border-color: #a99af2;
+  background: #f5f2ff;
+  color: #5944cf;
+}
+
+.text-button {
+  color: #6852dc;
+}
+
+.icon-button:hover {
+  background: #f0edff;
+  color: #5944cf;
+}
+
+/* Appointment status badges */
+.status-badge.confirmed {
+  background: #d9f8eb;
+  color: #087c57;
+}
+
+.status-badge.cancelled {
+  background: #ffe5e8;
+  color: #c43d58;
+}
+
+.status-badge.completed {
+  background: #e8e5ff;
+  color: #5746c3;
+}
+
+/* Form and popup */
+.form-modal {
+  border: 1px solid #e7e2fb;
+  box-shadow: 0 25px 80px rgba(29, 19, 77, .25);
+}
+
+.modal-heading h2 {
+  color: #30235f;
+}
+
+.form-modal input:focus,
+.form-modal select:focus,
+.form-modal textarea:focus {
+  outline: 3px solid rgba(126, 105, 237, .15);
+  border-color: #8069ed;
+}
+
+.notice-message {
+  border-color: #b9e9d9;
+  background: #e9fbf4;
+  color: #087c57;
+}
+
+/* Mobile refinements */
+@media (max-width: 700px) {
+  .main-content {
+    background: #f3f4ff;
+  }
+
+  .stat-card {
+    border-radius: 15px;
+    gap: 10px;
+  }
+
+  .stat-icon {
+    width: 45px;
+    height: 45px;
+  }
+
+  .content-card {
+    padding: 17px;
+    border-radius: 15px;
+  }
+
+  .table-wrapper {
+    padding-bottom: 5px;
+  }
+
+  .service-choice-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
